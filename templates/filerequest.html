@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+    <style>
+
+        body {
+          user-select: none;
+          -webkit-user-select: none;
+          -moz-user-select: none;
+          -ms-user-select: none;
+          -webkit-user-drag: none;
+          -o-user-select: none;
+          -o-user-drag: none;
+          user-drag: none;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .envelope {
+            margin-top: 40px;
+            margin-left: 40px;
+            margin-bottom: 2px;
+            width: 10vw;
+            height: 20vh;
+            min-width: 200px;
+            min-height: 200px;
+            background-color: rgb(253, 255, 255);
+            box-shadow: 0px 0px 0px 2px silver;
+            cursor: url('static/src/choose.png'), auto;
+        }
+
+        .file_acceptor {
+            position: relative;
+            top: 3%;
+            left: 3%;
+            width: 93%;
+            height: 93%;
+            background-color: rgb(0, 0, 0);
+            /* box-shadow: -1px -1px 1px 2px rgb(235, 235, 235) inset, 1px 1px 1px 2px rgb(122, 122, 122) inset; */
+            border: 1px ridge rgb(185, 185, 185);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: gray;
+            font-family: sans-serif;
+            font-size: 1.2em;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .door {
+            position: absolute;
+            left: 0px;
+            width: calc(100%);
+            height: calc(50%);
+            background-color: white;
+        }
+
+        .top_closed {
+            top: 0px;
+            display: flex;
+            justify-content: center;
+            align-items: end;
+            text-align: center;
+            border-bottom: 1px ridge silver;
+            background: linear-gradient(to bottom, rgb(243, 243, 243), rgb(255, 255, 255));
+            transition: all 0.3s ease-in-out;
+        }
+
+        .bottom_closed {
+            bottom: 0px;
+            display: flex;
+            justify-content: center;
+            align-items: top;
+            text-align: center;
+            border-top: 1px ridge silver;
+            background: linear-gradient(to top, rgb(243, 243, 243), rgb(255, 255, 255));
+            transition: all 0.3s ease-in-out;
+        }
+
+        .bottom_opened {
+            bottom: -40%;
+            display: flex;
+            justify-content: center;
+            align-items: bottom;
+            text-align: center;
+            border-top: 1px ridge silver;
+            background: linear-gradient(to top, rgb(243, 243, 243), rgb(255, 255, 255));
+            transition: all 0.5s ease-in-out;
+        }
+
+        .top_opened {
+            top: -40%;
+            display: flex;
+            justify-content: center;
+            align-items: end;
+            text-align: center;
+            border-bottom: 1px ridge silver;
+            background: linear-gradient(to bottom, rgb(243, 243, 243), rgb(255, 255, 255));
+            transition: all 0.5s ease-in-out;
+        }
+
+        .linkdiv {
+        /* position: relative;
+        top: calc(5vh + 2px); */
+        /* left: 1vw; */
+
+            margin-left: 40px;
+            display: flex;
+            justify-content: start;
+            align-items: start;
+            text-align: center;
+            flex-direction:column;
+            width: 500px;
+            height: 300px;
+            min-width: 500px;
+            min-height: 300px;
+            /* background: #a09c9c; */
+            padding-left: 5px;
+            padding-right: 5px;
+            box-sizing: border-box;
+            /* overflow: auto; */
+        }
+
+
+        #plotscreen1 {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border: 4px groove gray;
+
+        }
+
+
+        .coverdiv {
+            background-color: white;
+            left: 0;
+            z-index: 999;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transition: top 2s ease-in-out;
+            border-bottom: 1px dotted green;
+        }
+
+        .opened_cover {
+            top: -100%;
+        }
+
+        .closed_cover {
+            top: 0;
+        }
+
+        .circle_btn {
+            background: linear-gradient(to bottom , #e6e7e8, #bbbfc6);
+            border: none;
+            color: darkblue;
+            padding: 3px 6px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 14px;
+            font-family: sans-serif;
+            margin-left: 10px;
+            cursor: pointer;
+            border-radius: 50%;
+            box-shadow: 1px 1px 1px darkblue;
+        }
+
+        .circle_btn:active {
+            background-color: #8aade4;
+            box-shadow: inset 1px 1px 1px silver;
+            color: white;
+        }
+
+
+        #themeselect {
+            background-color: #4A6EA6;
+            color: white;
+            font-size: 16px;
+            font-family: sans-serif;
+            width: fit-content;
+            display: inline-block;
+            box-sizing: border-box;
+            line-height: 40px;
+        }
+
+        #controlpanel {
+            cursor: pointer;
+            width: fit-content;
+            height: 30px;
+            /* -webkit-appearance: none; */
+            display: flex;
+            flex-direction: row !important;
+            flex-wrap: nowrap;
+            justify-content: start;
+            align-items: start;
+            text-align: center;
+            margin-left: 40px;
+            margin-top: 10px;
+            user-select: none;
+            padding: 5px;
+        }
+
+    </style>
+
+    <style>
+        .dropdown {
+            position: relative;
+            display: inline-block;
+            font-family: sans-serif;
+        }
+
+        /* Кнопка открытия меню */
+        .dropdown-toggle {
+            background-color: #4A6EA6;
+            color: white;
+            margin-left: 10px;
+            padding: 1px;
+            border: none;
+            border-radius: 2px;
+            cursor: pointer;
+            height: 30px;
+            min-width: 140px;
+            width: fit-content;
+            display: flex;
+            flex-wrap: nowrap;
+            justify-content: start;
+            align-items: center;
+            text-align: center;
+            font-size: 1.2em;
+            padding-left: 5px;
+            border-radius: 5px;
+        }
+
+        .dropdown-toggle::before {
+            content: url(/static/src/dd_closed.png);
+            margin-right: 5px;
+        }
+
+        .dropdown[open] .dropdown-toggle::before {
+            content: url(/static/src/dd_open.png);
+        }
+
+        /* Меню */
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            display: none;
+            background-color: white;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            padding: 5px;
+            width: fit-content;
+            min-width: 140px;
+            max-height: calc(29px * 10);
+            overflow-y: auto;
+            margin-left: 10px;
+            z-index: 2;
+        }
+
+        input[type="checkbox"] {
+            height: 24px;
+        }
+
+        /* Показываем меню при раскрытии details */
+        .dropdown[open] .dropdown-menu {
+            display: block;
+        }
+
+        .dropdown-menu label {
+            display: block;
+            padding-bottom: 5px;
+            padding-top: 5px;
+            border-bottom: 1px solid #ccc;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .oneliner {
+            display: flex;
+            flex-direction: row;
+            width: auto;
+            flex-wrap: nowrap;
+            justify-content: start;
+            align-items: center;
+            text-align: start;
+            overflow: hidden;
+        }
+
+        .oneliner:hover {
+            background-color: #f2f2f2;
+        }
+
+        .dropdown-menu input[type="checkbox"]:checked + label {
+            background-color: #84aedb;
+            color: white;
+            font-weight: bold;
+        }
+
+        .dropdown-menu input[type="radio"]:checked + label {
+            background-color: #84aedb;
+            color: white;
+            font-weight: bold;
+        }
+
+
+        .onliner {
+            display: flex;
+            flex-direction: row;
+            width: 100%;}
+
+        .dropdown-menu input[type="checkbox"] {
+            display:none;
+        }
+
+        .dropdown-menu input[type="radio"] {
+            display:none;
+        }
+
+
+        .dropdown-menu-label {
+            padding-left: 5px;
+        }
+        
+        .dropdown.info {
+            margin-left: 40px;
+            width: fit-content;
+            
+            }
+        
+        .dropdown-toggle.info {
+            border-radius: 5px;
+            }   
+        
+        .dropdown-menu.info {
+            width: fit-content;
+            overflow: none;
+            color: gray;
+            background: #f5fcff;
+            
+            }
+        
+        
+
+        /* 1. Стили для ОБЕРТЫВАЮЩЕГО элемента <span> */
+        #info-wrapper {
+            position: relative; /* Этот элемент теперь "контейнер" для позиционирования хинта */
+            display: inline-block; /* Важно, чтобы обертка приняла размеры <details> */
+            /* Убедитесь, что здесь нет padding/margin, которые могли бы сдвинуть <details> */
+        }
+
+        /* 3. Стилизация самого хинта с переливающимся текстом (применяем к ::after обертки) */
+        #info-wrapper::after {
+            content: "\2190 NEW!"; /* Символ стрелки влево ← и текст хинта */
+            
+            /* Позиционирование хинта относительно ОБЕРТКИ */
+            position: absolute;
+            top: 50%; /* Центрируем по вертикали относительно #info-wrapper */
+            left: calc(100% + 15px); /* Размещаем справа от #info-wrapper с отступом 15px */
+            transform: translateY(-50%); /* Точная вертикальная центровка */
+
+            /* Внешний вид хинта */
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-size: 1.2em;
+            font-weight: bold;
+            white-space: nowrap; /* Чтобы текст "NEW!" не переносился */
+
+            /* Ключевые свойства для переливающегося текста */
+            color: transparent;
+            background: linear-gradient(90deg, #007bff, #000000, #007bff, #000000, #007bff); 
+            background-size: 200% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            
+            /* Анимация перелива */
+            animation: text-shine 3s linear infinite;
+        }
+
+        /* 4. Определение ключевых кадров для анимации "перелива" текста */
+        @keyframes text-shine {
+            0% {
+                background-position: 100% 0;
+            }
+            100% {
+                background-position: -100% 0;
+            }
+        }
+
+        #attention {
+            color: green    ;
+            font-weight: bold;
+        }
+
+
+
+    </style>
+
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nanodrop Plot: </title>
+</head>
+
+<body>
+    
+    <span id="info-wrapper">
+    <details class="dropdown info" style='z-index: 999;' id="info1">
+        <summary class="dropdown-toggle info" title='"This program visualizes data from a NanoDrop spectrophotometer. Simply provide a *_table.tsv file exported from the device, and the data it contains will be plotted, accompanied by a table of key measured and calculated sample-related values."'>
+            Information
+        </summary>
+        <div class="dropdown-menu info" style='z-index: 999;'>
+            <p style='white-space:nowrap; margin: 3px; z-index: 999;'>  This program visualizes data from a NanoDrop spectrophotometer. </p>
+            <p style='white-space:nowrap; margin: 3px; z-index: 999;'>Simply provide a *_table.tsv <span  id="attention">and .csv (if available) </span> files </p>
+            <p style='white-space:nowrap; margin: 3px; z-index: 999;'>exported from the device, and the data it contains will be plotted, </p>  
+            <p style='white-space:nowrap; margin: 3px; z-index: 999;'>accompanied by a table of key measured and calculated sample-related values.</p>
+            <p style='white-space:nowrap; margin: 3px; z-index: 999; color:green;'>
+                If csv provided, corrected data and impurities will be shown in table.</p>
+        </div>
+    </details>
+    </span>
+
+    
+    <div id="controlpanel">
+    <details class="dropdown">
+        <summary class="dropdown-toggle"> colors: </summary>
+        <div class="dropdown-menu" id="ss_div0">
+            {% for t in themes %}
+                <div class="oneliner">
+                    <input type="radio" value="{{ t }}" name="radio_theme" id="tscb_{{ t }}">
+                    <label class="dropdown-menu-label" id="ts_label{{ loop.index }}" for="tscb_{{ t }}">{{ t }}</label>
+                </div>
+            {% endfor %}
+        </div>
+    </details>
+
+    <details class="dropdown">
+        <summary class="dropdown-toggle"> samples: </summary>
+        <div class="dropdown-menu" id="ss_div1"></div>
+    </details>
+
+    <input type="button" id="update_btn" value="↺" class="circle_btn" onclick="filter_samples()" title='update'/>
+
+    </div>
+
+    <div class="envelope">
+        <input type="file" id="file_input" accept="*" class="hidden" multiple>    
+        <div class="file_acceptor" id="filegate1">
+            <div class="top_closed door">
+                Drop your file here
+            </div>
+            <img src="static/src/doc.png" class="hidden" id="docimg">
+            <div class="bottom_closed door">
+                (or click to choose)
+            </div>
+                
+        </div>
+    </div>
+        
+
+    <div class="linkdiv" id="linkdiv">
+        <img src="static/src/pipe_sm_1.png" id="pipeimg">
+    
+        <div class="renderer" id="plotscreen1">
+
+        </div>
+    
+    </div>
+
+
+
+
+</body>
+
+</html>
+
+
+<script>
+
+    function open_doors(){
+        let tdoor = document.querySelector('.top_closed');
+        let bdoor = document.querySelector('.bottom_closed');
+        if (tdoor) {
+            tdoor.classList.remove('top_closed');
+            tdoor.classList.add('top_opened');
+        }
+        if (bdoor) {
+            bdoor.classList.remove('bottom_closed');
+            bdoor.classList.add('bottom_opened');
+        }
+    }
+
+    function close_doors(){
+        let tdoor = document.querySelector('.top_opened');
+            let bdoor = document.querySelector('.bottom_opened');
+            if (tdoor) {
+                tdoor.classList.remove('top_opened');
+                tdoor.classList.add('top_closed');
+            }
+            if (bdoor) {
+                bdoor.classList.remove('bottom_opened');
+                bdoor.classList.add('bottom_closed');
+            }
+    }
+
+    window.addEventListener('mouseover', (e) => document.body.style.cursor = 'default')
+
+
+    window.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        document.getElementById('docimg').classList.add('hidden');
+        open_doors();
+    })
+
+    window.addEventListener("dragleave", (e) => {
+        if (e.relatedTarget == null) {
+            close_doors();
+        }
+    })
+
+    window.addEventListener("drop", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        window.dispatchEvent(new Event('dragleave'));
+    })
+
+
+    let filegate = document.getElementById('filegate1');
+
+    filegate.addEventListener('drop', (e) => {
+        // shutdown standard behavior
+        e.preventDefault();
+        e.stopPropagation();
+        processtable(e);
+        window.dispatchEvent(new Event('dragleave'));
+    });
+
+
+    filegate.addEventListener('click', (e) => document.getElementById('file_input').click());
+
+    document.querySelector('.envelope').addEventListener('drop', (e) => {
+        // shutdown standard behavior
+        e.preventDefault();
+        e.stopPropagation();
+        processtable(e);
+        window.dispatchEvent(new Event('dragleave'));
+    });
+
+    document.getElementById('file_input').addEventListener('change', processtable);
+
+
+    // Function to read the text content
+function tableReader(files) {
+    if (!files || files.length === 0) {
+        return Promise.reject('No files provided');
+    }
+
+    const tableFile = Array.from(files).find(f => f.name.endsWith('_table.tsv'));
+    if (!tableFile) {
+        return Promise.reject('No file with the required "_table.tsv" suffix was provided');
+    }
+
+    const otherFile = Array.from(files).find(f => f !== tableFile);
+
+    const tasks = [];
+
+    tasks.push(new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+            sessionStorage.setItem('TABLE_FILE', reader.result);
+            resolve(reader.result);
+        };
+        reader.onerror = reject;
+        reader.readAsText(tableFile);
+    }));
+
+    if (otherFile) {
+        tasks.push(new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+                sessionStorage.setItem('fTABLE_FILE', reader.result);
+                resolve(reader.result);
+            };
+            reader.onerror = reject;
+            reader.readAsText(otherFile);
+        }));
+    }
+
+    return Promise.all(tasks);
+}
+
+
+/**
+ * Processes and stores table content files from the provided event.
+ * 
+ * @param {Event} e - The event object, typically from a file input or drop event.
+ * @returns {Promise<boolean>} - A promise that resolves to true if processing is successful, otherwise false.
+ * 
+ * This function reads files from a drag-and-drop or file input event, extracts the main table content 
+ * and optional secondary content, and stores them in sessionStorage. The filename of the main table 
+ * is also stored for future reference.
+ */
+
+async function store_tablecontent(e) {
+    let files = e.dataTransfer && e.dataTransfer.files ? e.dataTransfer.files : e.target.files;
+
+    try {
+        const [tableContent, ftableContent] = await tableReader(files);
+        sessionStorage.setItem('TABLE_CONTENT', tableContent);
+        sessionStorage.setItem('FTABLE_CONTENT', ftableContent || '');
+
+        const tableFile = Array.from(files).find(f => f.name.endsWith('_table.tsv'));
+        sessionStorage.setItem('FILENAME', tableFile.name);
+
+        return true;
+    } catch (error) {
+        console.log('Error reading files:', error);
+        return false;
+    }
+}
+
+
+    async function processtable(e) {
+        const success = await store_tablecontent(e);
+        if (!success) {
+            console.log('processtable: ', 'file content processing failed.');
+            return;}
+
+        let file_content = sessionStorage.getItem('TABLE_CONTENT');
+        let ftable_content = sessionStorage.getItem('FTABLE_CONTENT');
+        let filename = sessionStorage.getItem('FILENAME');
+
+        let fd = new FormData();
+        fd.append('table_content', file_content);
+        fd.append('ftable_content', ftable_content);
+        fd.append('filename', filename);
+        // Get the selected color scheme value from the dropdown, default to "Blues" if not selected
+        let selectElement = document.querySelector('.dropdown-menu input[type="radio"]:checked');
+        let scheme = selectElement ? selectElement.value : 'Blues';
+        fd.append('colorScheme', scheme);
+        // Send the form data to the server using the fetch API, and await the response
+        let response = await fetch('/process_data', { method: 'POST', body: fd });
+        let complex_data = await response.json();
+        render_data(complex_data);
+    }
+        
+    function renderLumpPassage(container, waitlength) {
+        return new Promise((resolve, reject) => {
+        // Количество изображений
+        const totalImages = 10;  
+        const imagePrefix = 'static/src/pipe_sm_';  // Путь к изображениям
+        // const delay = waitlength;  // Задержка между отображением картинок (в миллисекундах)
+
+        // Начальный индекс изображения
+        let i = 1;
+
+    // Обновляем изображение поочередно
+        function changeImage() {
+            if (i <= totalImages) {
+                container.src = `${imagePrefix}${i}.png`;  // Изменяем источник изображения
+                i++;
+                setTimeout(changeImage, waitlength);  // Вызываем функцию с задержкой
+            } else {
+                resolve();
+            }
+        }
+    // Запускаем отображение картинок
+    changeImage();
+    })
+    }
+
+async function filter_samples() {
+    let samples_to_show = [];
+
+    let checkboxes = document.querySelectorAll('#ss_div1 input[type="checkbox"]');
+    for (let i = 0; i < checkboxes.length; i++) {
+      if (checkboxes[i].checked) {
+        samples_to_show.push(checkboxes[i].value);
+      }
+    }
+
+    console.log((sessionStorage.getItem('TABLE_CONTENT') || '').slice(0, 50));
+
+    let colorSchemeElement = document.querySelector('.dropdown-menu input[type="radio"]:checked');
+    let fd = new FormData();
+    fd.append('table_content', sessionStorage.getItem('TABLE_CONTENT') || '');
+    fd.append('ftable_content', sessionStorage.getItem('FTABLE_CONTENT') || '');
+    fd.append('samples_to_show', JSON.stringify(samples_to_show)); 
+    fd.append('colorScheme', colorSchemeElement? colorSchemeElement.value : 'Blues');
+    fd.append('filename', sessionStorage.getItem('FILENAME') || '');
+
+    // Send the form data to the server using the fetch API, and await the response
+    let response = await fetch('/flt_proc_data', { method: 'POST', body: fd });
+    let complex_data = await response.json();
+    // console.log('flt_proc_data: ', complex_data);
+    render_data(complex_data, 20);
+}
+
+async function render_data(plot_related_data, waitlength=50) {
+    let img = plot_related_data.image;
+    let sample_list = plot_related_data.samples;
+    let selected_samples = plot_related_data.selected_samples;
+    //sessionStorage.setItem('TABLE_FILE', plot_related_data.table_file);
+
+    // Get the container where the image will be displayed
+    let container = document.getElementById('pipeimg');
+    // Await the completion of the renderLumpPassage function (image animation)
+    await renderLumpPassage(container, waitlength);  
+
+    // Set the dimensions of the surrounding elements to auto
+    document.getElementById('linkdiv').style.width = 'auto';
+    document.getElementById('linkdiv').style.height = 'auto';
+    document.getElementById('plotscreen1').style.width = 'auto';
+    document.getElementById('plotscreen1').style.height = 'auto';
+    // Insert the generated image into the renderer container
+    document.querySelector('.renderer').innerHTML = `<img src="data:image/png;base64,${img}"> <div id=cover1 class='coverdiv closed_cover'></div>`;
+    let select_samples_element = document.getElementById('ss_div1')
+//    select_samples_element.innerHTML = document.getElementById('ss_div1').innerHTML;
+
+    var optHTML = '';
+    // log caller function
+    // console.log('render_data', sample_list, selected_samples);
+
+    for (let i = 0, l = sample_list.length; i < l; i++) {
+        let sample = sample_list[i];
+        // console.log(sample, selected_samples.includes(sample));
+        optHTML += `<div class='oneliner'> <input type="checkbox" value="${sample}" name="${sample}" id="sscb_${sample}" ${selected_samples.includes(sample) ? "checked" : ""} /> <label class="dropdown-menu-label" id=ssl_${i} for="sscb_${sample}"> ${sample} </label> </div>`
+        // console.log(optHTML);
+    }
+    select_samples_element.innerHTML = optHTML;
+    // document.getElementById(`ssl_${sample_list.length-1}`).style.border = 'none';
+    // document.getElementById('ss_label0').style.padding = '5px 5px 5px 5px';
+    // document.getElementById(`ss_label${sample_list.length-1}`).style.padding = '5px 5px 0x 5px';
+
+    let cover = document.getElementById('cover1');
+    requestAnimationFrame(() => {
+        cover.classList.remove('closed_cover');
+        cover.classList.add('opened_cover'); // Анимация начнётся
+    });
+    
+    document.getElementById('plotscreen1').style.overflow = 'hidden';
+    document.title = document.title.split(':')[0] + ':' + plot_related_data.table_file;
+}
+
+    const rBs = document.querySelectorAll('.dropdown-menu input[type="radio"]');
+    rBs.forEach(b => {
+        b.addEventListener('change', () => {
+            document.querySelector('.dropdown').removeAttribute('open'); // Закрытие меню
+        });
+    });
+
+</script>
